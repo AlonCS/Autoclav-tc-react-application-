@@ -1,0 +1,410 @@
+[
+  {
+    "file": "AC42-1 2026-3-23.PartThermocoupleReport",
+    "date": "2026-03-23",
+    "cure_start": "2026-03-23T14:00:59",
+    "cure_end": "2026-03-23T17:05:57",
+    "duration_mins": 185,
+    "parts_loaded": true,
+    "setpoint": 350,
+    "tcs_total": 13,
+    "tcs_excluded": [],
+    "total_cold_events": 621,
+    "total_hot_events": 668,
+    "avg_spread": 25.2,
+    "max_spread": 41.5,
+    "tcs_reached_setpoint": 0,
+    "tcs_missed_setpoint": 13,
+    "tc_data": {
+      "TC5": {
+        "cold_spots": 0,
+        "hot_spots": 0,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 0.98,
+        "max_temp": 220,
+        "min_temp": 68.7,
+        "reached_setpoint": false,
+        "status": "clean",
+        "position": {
+          "x": 50,
+          "z": 44,
+          "y": 0
+        }
+      },
+      "TC6": {
+        "cold_spots": 62,
+        "hot_spots": 48,
+        "dwell_cold": 5,
+        "dwell_hot": 0,
+        "avg_dev": -0.96,
+        "max_temp": 215.6,
+        "min_temp": 68.1,
+        "reached_setpoint": false,
+        "status": "critical",
+        "position": {
+          "x": 374,
+          "z": 40,
+          "y": 0
+        }
+      },
+      "TC7": {
+        "cold_spots": 56,
+        "hot_spots": 110,
+        "dwell_cold": 0,
+        "dwell_hot": 14,
+        "avg_dev": 3.39,
+        "max_temp": 235.1,
+        "min_temp": 70,
+        "reached_setpoint": false,
+        "status": "hot",
+        "position": {
+          "x": 173,
+          "z": 53,
+          "y": 0
+        }
+      },
+      "TC8": {
+        "cold_spots": 2,
+        "hot_spots": 102,
+        "dwell_cold": 0,
+        "dwell_hot": 5,
+        "avg_dev": 4.14,
+        "max_temp": 224,
+        "min_temp": 73.8,
+        "reached_setpoint": false,
+        "status": "hot",
+        "position": {
+          "x": 256,
+          "z": 47,
+          "y": 0
+        }
+      },
+      "TC17": {
+        "cold_spots": 0,
+        "hot_spots": 37,
+        "dwell_cold": 0,
+        "dwell_hot": 5,
+        "avg_dev": 1.75,
+        "max_temp": 222.3,
+        "min_temp": 70.2,
+        "reached_setpoint": false,
+        "status": "hot",
+        "position": {
+          "x": 175,
+          "z": 29,
+          "y": 0
+        }
+      },
+      "TC18": {
+        "cold_spots": 50,
+        "hot_spots": 0,
+        "dwell_cold": 3,
+        "dwell_hot": 0,
+        "avg_dev": -2.31,
+        "max_temp": 215.9,
+        "min_temp": 69.5,
+        "reached_setpoint": false,
+        "status": "critical",
+        "position": {
+          "x": 491,
+          "z": 47,
+          "y": 0
+        }
+      },
+      "TC19": {
+        "cold_spots": 61,
+        "hot_spots": 44,
+        "dwell_cold": 2,
+        "dwell_hot": 0,
+        "avg_dev": -1.67,
+        "max_temp": 215.8,
+        "min_temp": 69.8,
+        "reached_setpoint": false,
+        "status": "critical",
+        "position": null
+      },
+      "TC33": {
+        "cold_spots": 27,
+        "hot_spots": 0,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": -1.25,
+        "max_temp": 217.1,
+        "min_temp": 68.9,
+        "reached_setpoint": false,
+        "status": "cold_ramp",
+        "position": {
+          "x": 511,
+          "z": 30,
+          "y": 0
+        }
+      },
+      "TC34": {
+        "cold_spots": 92,
+        "hot_spots": 49,
+        "dwell_cold": 9,
+        "dwell_hot": 0,
+        "avg_dev": -2.45,
+        "max_temp": 214.8,
+        "min_temp": 69,
+        "reached_setpoint": false,
+        "status": "critical",
+        "position": null
+      },
+      "TC40": {
+        "cold_spots": 135,
+        "hot_spots": 22,
+        "dwell_cold": 14,
+        "dwell_hot": 0,
+        "avg_dev": -8.2,
+        "max_temp": 205.4,
+        "min_temp": 69.5,
+        "reached_setpoint": false,
+        "status": "critical",
+        "position": null
+      },
+      "TC41": {
+        "cold_spots": 48,
+        "hot_spots": 80,
+        "dwell_cold": 0,
+        "dwell_hot": 6,
+        "avg_dev": 2.47,
+        "max_temp": 226.2,
+        "min_temp": 69.2,
+        "reached_setpoint": false,
+        "status": "hot",
+        "position": {
+          "x": 126,
+          "z": 45,
+          "y": 0
+        }
+      },
+      "TC42": {
+        "cold_spots": 29,
+        "hot_spots": 112,
+        "dwell_cold": 0,
+        "dwell_hot": 14,
+        "avg_dev": 4.07,
+        "max_temp": 225.9,
+        "min_temp": 69.2,
+        "reached_setpoint": false,
+        "status": "hot",
+        "position": {
+          "x": 434,
+          "z": 52,
+          "y": 0
+        }
+      },
+      "TC46": {
+        "cold_spots": 59,
+        "hot_spots": 64,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 0.05,
+        "max_temp": 220.8,
+        "min_temp": 71.5,
+        "reached_setpoint": false,
+        "status": "cold_ramp",
+        "position": {
+          "x": 84,
+          "z": 43,
+          "y": 0
+        }
+      }
+    },
+    "parts": []
+  },
+  {
+    "file": "AC42-1 2026-3-24.PartThermocoupleReport",
+    "date": "2026-03-24",
+    "cure_start": "2026-03-24T11:27:02",
+    "cure_end": "2026-03-24T16:10:03",
+    "duration_mins": 283,
+    "parts_loaded": true,
+    "setpoint": 350,
+    "tcs_total": 14,
+    "tcs_excluded": [],
+    "total_cold_events": 1007,
+    "total_hot_events": 1042,
+    "avg_spread": 28.6,
+    "max_spread": 57.4,
+    "tcs_reached_setpoint": 14,
+    "tcs_missed_setpoint": 0,
+    "tc_data": {
+      "TC5": {
+        "cold_spots": 58,
+        "hot_spots": 124,
+        "dwell_cold": 0,
+        "dwell_hot": 13,
+        "avg_dev": 2.04,
+        "max_temp": 364.7,
+        "min_temp": 75.1,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": null
+      },
+      "TC6": {
+        "cold_spots": 59,
+        "hot_spots": 132,
+        "dwell_cold": 0,
+        "dwell_hot": 17,
+        "avg_dev": 1.96,
+        "max_temp": 369.1,
+        "min_temp": 77.3,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": null
+      },
+      "TC7": {
+        "cold_spots": 58,
+        "hot_spots": 119,
+        "dwell_cold": 0,
+        "dwell_hot": 10,
+        "avg_dev": 1.24,
+        "max_temp": 363.8,
+        "min_temp": 72.8,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 126,
+          "z": 63,
+          "y": 0
+        }
+      },
+      "TC9": {
+        "cold_spots": 16,
+        "hot_spots": 101,
+        "dwell_cold": 0,
+        "dwell_hot": 16,
+        "avg_dev": 3.06,
+        "max_temp": 362.2,
+        "min_temp": 72.7,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": null
+      },
+      "TC10": {
+        "cold_spots": 65,
+        "hot_spots": 59,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 1.75,
+        "max_temp": 359.2,
+        "min_temp": 73.3,
+        "reached_setpoint": true,
+        "status": "cold_ramp",
+        "position": null
+      },
+      "TC17": {
+        "cold_spots": 0,
+        "hot_spots": 0,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 0.76,
+        "max_temp": 360.1,
+        "min_temp": 73.4,
+        "reached_setpoint": true,
+        "status": "clean",
+        "position": null
+      },
+      "TC18": {
+        "cold_spots": 114,
+        "hot_spots": 46,
+        "dwell_cold": 9,
+        "dwell_hot": 0,
+        "avg_dev": -2.81,
+        "max_temp": 357.3,
+        "min_temp": 72.6,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": null
+      },
+      "TC19": {
+        "cold_spots": 122,
+        "hot_spots": 57,
+        "dwell_cold": 9,
+        "dwell_hot": 0,
+        "avg_dev": -2.99,
+        "max_temp": 356.6,
+        "min_temp": 72.7,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": null
+      },
+      "TC33": {
+        "cold_spots": 98,
+        "hot_spots": 54,
+        "dwell_cold": 3,
+        "dwell_hot": 0,
+        "avg_dev": -1.24,
+        "max_temp": 357.1,
+        "min_temp": 74.5,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": null
+      },
+      "TC34": {
+        "cold_spots": 124,
+        "hot_spots": 58,
+        "dwell_cold": 11,
+        "dwell_hot": 0,
+        "avg_dev": -2.32,
+        "max_temp": 356.8,
+        "min_temp": 74.1,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": null
+      },
+      "TC40": {
+        "cold_spots": 197,
+        "hot_spots": 57,
+        "dwell_cold": 56,
+        "dwell_hot": 0,
+        "avg_dev": -7.05,
+        "max_temp": 352.9,
+        "min_temp": 79,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": null
+      },
+      "TC41": {
+        "cold_spots": 48,
+        "hot_spots": 88,
+        "dwell_cold": 0,
+        "dwell_hot": 3,
+        "avg_dev": 1.92,
+        "max_temp": 363,
+        "min_temp": 77.4,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": null
+      },
+      "TC42": {
+        "cold_spots": 21,
+        "hot_spots": 105,
+        "dwell_cold": 0,
+        "dwell_hot": 7,
+        "avg_dev": 3.13,
+        "max_temp": 364.1,
+        "min_temp": 80.4,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": null
+      },
+      "TC46": {
+        "cold_spots": 27,
+        "hot_spots": 42,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 0.56,
+        "max_temp": 359.5,
+        "min_temp": 80,
+        "reached_setpoint": true,
+        "status": "cold_ramp",
+        "position": null
+      }
+    },
+    "parts": []
+  }
+]
