@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './App.css';
+import AutoclaveView3D from './AutoclaveView3D';
 
 // ============================================
 // AUTOCLAVE DIMENSIONS (inches)
@@ -37,7 +38,16 @@ function App() {
   // Drawing new part mode
   const [drawingMode, setDrawingMode] = useState(false);
   const [drawingPart, setDrawingPart] = useState(null);
-  
+
+  // Template state
+  const [templates, setTemplates] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('tc_templates') || '[]');
+    } catch { return []; }
+  });
+  const [templateModal, setTemplateModal] = useState(null); // 'save' | 'load' | null
+  const [templateName, setTemplateName] = useState('');
+
   const gridRef = useRef(null);
 
   const [saveStatus, setSaveStatus] = useState('');
@@ -353,6 +363,49 @@ function App() {
     }
   };
 
+  // Save templates to localStorage whenever they change
+  const persistTemplates = (newTemplates) => {
+    setTemplates(newTemplates);
+    localStorage.setItem('tc_templates', JSON.stringify(newTemplates));
+  };
+
+  // Save current layout as template
+  const saveTemplate = () => {
+    if (!templateName.trim()) return;
+    const template = {
+      name: templateName.trim(),
+      date: new Date().toISOString(),
+      positions: { ...tcPositions },
+      parts: parts.map(p => ({ ...p })),
+    };
+    const existing = templates.findIndex(t => t.name === template.name);
+    const newTemplates = [...templates];
+    if (existing >= 0) {
+      newTemplates[existing] = template;
+    } else {
+      newTemplates.push(template);
+    }
+    persistTemplates(newTemplates);
+    setTemplateName('');
+    setTemplateModal(null);
+    setSaveStatus('saved');
+    setTimeout(() => setSaveStatus(''), 2000);
+  };
+
+  // Load template into current cure
+  const loadTemplate = (template) => {
+    setTcPositions(template.positions || {});
+    setParts(template.parts || []);
+    autoSave(template.positions || {}, template.parts || []);
+    setTemplateModal(null);
+  };
+
+  // Delete a template
+  const deleteTemplate = (index) => {
+    const newTemplates = templates.filter((_, i) => i !== index);
+    persistTemplates(newTemplates);
+  };
+
   // Get TC color
   const getTCColor = (tc) => {
     const data = currentCure?.tc_data[tc];
@@ -390,6 +443,14 @@ function App() {
             {saveStatus === '' && '● Auto-save on'}
           </div>
           
+          {/* Template buttons */}
+          <button className="btn btn-primary" onClick={() => { setTemplateModal('save'); setTemplateName(''); }}>
+            Save Layout
+          </button>
+          <button className="btn btn-secondary" onClick={() => setTemplateModal('load')}>
+            Load Layout
+          </button>
+
           {/* Manual save as backup */}
           <button className="btn btn-secondary" onClick={saveData}>
             📥 Export
@@ -477,7 +538,7 @@ function App() {
         <div className="grid-container">
           <div className="grid-header">
             <span className="grid-label">
-              Autoclave Floor — {AUTOCLAVE.length}" × {AUTOCLAVE.width}"
+              Autoclave Floor — {AUTOCLAVE.length}" × {AUTOCLAVE.width}" (2D)
             </span>
           </div>
           
@@ -646,6 +707,43 @@ function App() {
           </div>
 
           <div className="z-axis-label">Z axis (width)</div>
+
+          {/* 3D View below 2D */}
+          <div className="view-3d-header">
+            <span className="grid-label">3D Model</span>
+          </div>
+          <div className="view-3d-container">
+            <AutoclaveView3D
+              tcPositions={tcPositions}
+              parts={parts}
+              tcData={currentCure?.tc_data}
+              onTCClick={(tcName) => {
+                const pos = tcPositions[tcName];
+                if (pos) {
+                  setEditModal({ tc: tcName, x: pos.x, z: pos.z, y: pos.y || 0 });
+                }
+              }}
+              onPartClick={(index) => {
+                const part = parts[index];
+                if (part) {
+                  setEditPartModal({
+                    index,
+                    name: part.name,
+                    x: part.center.x,
+                    z: part.center.z,
+                    px: part.bounds.px,
+                    nx: part.bounds.nx,
+                    pz: part.bounds.pz,
+                    nz: part.bounds.nz,
+                    height: part.bounds.height || 10,
+                  });
+                }
+              }}
+            />
+            <div className="view-3d-hint">
+              Drag to rotate • Scroll to zoom • Click TC/Part to edit
+            </div>
+          </div>
         </div>
 
         {/* Parts Sidebar */}
@@ -762,6 +860,80 @@ function App() {
               </button>
               <button className="btn btn-primary" onClick={confirmPosition}>
                 Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save Template Modal */}
+      {templateModal === 'save' && (
+        <div className="modal-overlay" onClick={() => setTemplateModal(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h3 className="modal-title">Save Layout Template</h3>
+            <p className="template-hint">
+              Saves current TC positions ({placedCount} placed) and {parts.length} part(s)
+            </p>
+            <div className="input-group">
+              <label>Template Name</label>
+              <input
+                type="text"
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
+                placeholder="e.g. Skin Panel Standard Load"
+                autoFocus
+                onKeyDown={(e) => e.key === 'Enter' && saveTemplate()}
+              />
+            </div>
+            {templates.some(t => t.name === templateName.trim()) && (
+              <p className="template-warning">A template with this name exists and will be overwritten</p>
+            )}
+            <div className="modal-buttons">
+              <button className="btn btn-secondary" onClick={() => setTemplateModal(null)}>
+                Cancel
+              </button>
+              <button className="btn btn-primary" onClick={saveTemplate} disabled={!templateName.trim()}>
+                Save Template
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Load Template Modal */}
+      {templateModal === 'load' && (
+        <div className="modal-overlay" onClick={() => setTemplateModal(null)}>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+            <h3 className="modal-title">Load Layout Template</h3>
+            {templates.length === 0 ? (
+              <p className="template-hint">No saved templates yet. Save a layout first.</p>
+            ) : (
+              <div className="template-list">
+                {templates.map((t, i) => (
+                  <div key={i} className="template-card">
+                    <div className="template-card-header">
+                      <span className="template-card-name">{t.name}</span>
+                      <button className="btn-remove" onClick={() => deleteTemplate(i)}>×</button>
+                    </div>
+                    <div className="template-card-info">
+                      {Object.keys(t.positions || {}).length} TCs, {(t.parts || []).length} parts
+                    </div>
+                    <div className="template-card-info">
+                      Saved {new Date(t.date).toLocaleDateString()}
+                    </div>
+                    <button
+                      className="btn btn-primary template-load-btn"
+                      onClick={() => loadTemplate(t)}
+                    >
+                      Apply to Current Cure
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="modal-buttons">
+              <button className="btn btn-secondary" onClick={() => setTemplateModal(null)}>
+                Close
               </button>
             </div>
           </div>

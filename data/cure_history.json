@@ -60,7 +60,7 @@
         "status": "hot",
         "position": {
           "x": 173,
-          "z": 53,
+          "z": 11,
           "y": 0
         }
       },
@@ -91,8 +91,8 @@
         "reached_setpoint": false,
         "status": "hot",
         "position": {
-          "x": 175,
-          "z": 29,
+          "x": 234,
+          "z": 44,
           "y": 0
         }
       },
@@ -122,7 +122,11 @@
         "min_temp": 69.8,
         "reached_setpoint": false,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 26,
+          "z": 55,
+          "y": 0
+        }
       },
       "TC33": {
         "cold_spots": 27,
@@ -150,7 +154,11 @@
         "min_temp": 69,
         "reached_setpoint": false,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 81,
+          "z": 45,
+          "y": 0
+        }
       },
       "TC40": {
         "cold_spots": 135,
@@ -162,7 +170,11 @@
         "min_temp": 69.5,
         "reached_setpoint": false,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 62,
+          "z": 61,
+          "y": 0
+        }
       },
       "TC41": {
         "cold_spots": 48,
@@ -175,8 +187,8 @@
         "reached_setpoint": false,
         "status": "hot",
         "position": {
-          "x": 126,
-          "z": 45,
+          "x": 124,
+          "z": 59,
           "y": 0
         }
       },
@@ -207,13 +219,56 @@
         "reached_setpoint": false,
         "status": "cold_ramp",
         "position": {
-          "x": 84,
-          "z": 43,
+          "x": 96,
+          "z": 34,
           "y": 0
         }
       }
     },
-    "parts": []
+    "parts": [
+      {
+        "name": "Part 3",
+        "center": {
+          "x": 291,
+          "z": 43
+        },
+        "bounds": {
+          "px": 7,
+          "nx": 7,
+          "pz": 15,
+          "nz": 15,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 4",
+        "center": {
+          "x": 175,
+          "z": 57
+        },
+        "bounds": {
+          "px": 14,
+          "nx": 14,
+          "pz": 5,
+          "nz": 5,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 1",
+        "center": {
+          "x": 337,
+          "z": 48
+        },
+        "bounds": {
+          "px": 16,
+          "nx": 16,
+          "pz": 25,
+          "nz": 25,
+          "height": 10
+        }
+      }
+    ]
   },
   {
     "file": "AC42-1 2026-3-24.PartThermocoupleReport",
@@ -242,7 +297,11 @@
         "min_temp": 75.1,
         "reached_setpoint": true,
         "status": "hot",
-        "position": null
+        "position": {
+          "x": 50,
+          "z": 44,
+          "y": 0
+        }
       },
       "TC6": {
         "cold_spots": 59,
@@ -254,7 +313,11 @@
         "min_temp": 77.3,
         "reached_setpoint": true,
         "status": "hot",
-        "position": null
+        "position": {
+          "x": 374,
+          "z": 40,
+          "y": 0
+        }
       },
       "TC7": {
         "cold_spots": 58,
@@ -267,8 +330,8 @@
         "reached_setpoint": true,
         "status": "hot",
         "position": {
-          "x": 126,
-          "z": 63,
+          "x": 173,
+          "z": 11,
           "y": 0
         }
       },
@@ -294,7 +357,11 @@
         "min_temp": 73.3,
         "reached_setpoint": true,
         "status": "cold_ramp",
-        "position": null
+        "position": {
+          "x": 303,
+          "z": 65,
+          "y": 0
+        }
       },
       "TC17": {
         "cold_spots": 0,
@@ -306,7 +373,11 @@
         "min_temp": 73.4,
         "reached_setpoint": true,
         "status": "clean",
-        "position": null
+        "position": {
+          "x": 234,
+          "z": 44,
+          "y": 0
+        }
       },
       "TC18": {
         "cold_spots": 114,
@@ -318,7 +389,11 @@
         "min_temp": 72.6,
         "reached_setpoint": true,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 491,
+          "z": 47,
+          "y": 0
+        }
       },
       "TC19": {
         "cold_spots": 122,
@@ -330,7 +405,11 @@
         "min_temp": 72.7,
         "reached_setpoint": true,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 26,
+          "z": 55,
+          "y": 0
+        }
       },
       "TC33": {
         "cold_spots": 98,
@@ -342,7 +421,11 @@
         "min_temp": 74.5,
         "reached_setpoint": true,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 511,
+          "z": 30,
+          "y": 0
+        }
       },
       "TC34": {
         "cold_spots": 124,
@@ -354,7 +437,11 @@
         "min_temp": 74.1,
         "reached_setpoint": true,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 81,
+          "z": 45,
+          "y": 0
+        }
       },
       "TC40": {
         "cold_spots": 197,
@@ -366,7 +453,11 @@
         "min_temp": 79,
         "reached_setpoint": true,
         "status": "critical",
-        "position": null
+        "position": {
+          "x": 62,
+          "z": 61,
+          "y": 0
+        }
       },
       "TC41": {
         "cold_spots": 48,
@@ -378,7 +469,11 @@
         "min_temp": 77.4,
         "reached_setpoint": true,
         "status": "hot",
-        "position": null
+        "position": {
+          "x": 124,
+          "z": 59,
+          "y": 0
+        }
       },
       "TC42": {
         "cold_spots": 21,
@@ -390,7 +485,11 @@
         "min_temp": 80.4,
         "reached_setpoint": true,
         "status": "hot",
-        "position": null
+        "position": {
+          "x": 434,
+          "z": 52,
+          "y": 0
+        }
       },
       "TC46": {
         "cold_spots": 27,
@@ -405,6 +504,348 @@
         "position": null
       }
     },
-    "parts": []
+    "parts": [
+      {
+        "name": "Part 3",
+        "center": {
+          "x": 291,
+          "z": 43
+        },
+        "bounds": {
+          "px": 7,
+          "nx": 7,
+          "pz": 15,
+          "nz": 15,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 4",
+        "center": {
+          "x": 175,
+          "z": 57
+        },
+        "bounds": {
+          "px": 14,
+          "nx": 14,
+          "pz": 5,
+          "nz": 5,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 1",
+        "center": {
+          "x": 337,
+          "z": 48
+        },
+        "bounds": {
+          "px": 16,
+          "nx": 16,
+          "pz": 25,
+          "nz": 25,
+          "height": 10
+        }
+      }
+    ]
+  },
+  {
+    "file": "AC42-1 2026-3-20.PartThermocoupleReport",
+    "date": "2026-03-20",
+    "cure_start": "2026-03-20T08:17:39",
+    "cure_end": "2026-03-20T13:18:08",
+    "duration_mins": 300.5,
+    "parts_loaded": true,
+    "setpoint": 350,
+    "tcs_total": 13,
+    "tcs_excluded": [],
+    "total_cold_events": 874,
+    "total_hot_events": 846,
+    "avg_spread": 25.7,
+    "max_spread": 48.1,
+    "tcs_reached_setpoint": 13,
+    "tcs_missed_setpoint": 0,
+    "tc_data": {
+      "TC5": {
+        "cold_spots": 0,
+        "hot_spots": 50,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": 1.52,
+        "max_temp": 358,
+        "min_temp": 65.1,
+        "reached_setpoint": true,
+        "status": "hot_ramp",
+        "position": {
+          "x": 50,
+          "z": 44,
+          "y": 0
+        }
+      },
+      "TC6": {
+        "cold_spots": 31,
+        "hot_spots": 104,
+        "dwell_cold": 10,
+        "dwell_hot": 0,
+        "avg_dev": 3.17,
+        "max_temp": 358.2,
+        "min_temp": 68,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": {
+          "x": 374,
+          "z": 40,
+          "y": 0
+        }
+      },
+      "TC7": {
+        "cold_spots": 58,
+        "hot_spots": 146,
+        "dwell_cold": 0,
+        "dwell_hot": 23,
+        "avg_dev": 5.08,
+        "max_temp": 364.1,
+        "min_temp": 66.3,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 173,
+          "z": 11,
+          "y": 0
+        }
+      },
+      "TC8": {
+        "cold_spots": 18,
+        "hot_spots": 141,
+        "dwell_cold": 0,
+        "dwell_hot": 38,
+        "avg_dev": 5.44,
+        "max_temp": 362.8,
+        "min_temp": 69.6,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 256,
+          "z": 47,
+          "y": 0
+        }
+      },
+      "TC17": {
+        "cold_spots": 54,
+        "hot_spots": 100,
+        "dwell_cold": 0,
+        "dwell_hot": 16,
+        "avg_dev": 1.99,
+        "max_temp": 359.9,
+        "min_temp": 66.2,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 234,
+          "z": 44,
+          "y": 0
+        }
+      },
+      "TC18": {
+        "cold_spots": 47,
+        "hot_spots": 0,
+        "dwell_cold": 2,
+        "dwell_hot": 0,
+        "avg_dev": -2.21,
+        "max_temp": 357.3,
+        "min_temp": 65.6,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": {
+          "x": 491,
+          "z": 47,
+          "y": 0
+        }
+      },
+      "TC19": {
+        "cold_spots": 68,
+        "hot_spots": 32,
+        "dwell_cold": 3,
+        "dwell_hot": 0,
+        "avg_dev": -1.5,
+        "max_temp": 356.5,
+        "min_temp": 66,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": {
+          "x": 26,
+          "z": 55,
+          "y": 0
+        }
+      },
+      "TC33": {
+        "cold_spots": 0,
+        "hot_spots": 1,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": -0.53,
+        "max_temp": 356.9,
+        "min_temp": 66.2,
+        "reached_setpoint": true,
+        "status": "hot_ramp",
+        "position": {
+          "x": 511,
+          "z": 30,
+          "y": 0
+        }
+      },
+      "TC34": {
+        "cold_spots": 88,
+        "hot_spots": 57,
+        "dwell_cold": 15,
+        "dwell_hot": 0,
+        "avg_dev": -1.45,
+        "max_temp": 356.7,
+        "min_temp": 66.1,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": {
+          "x": 81,
+          "z": 45,
+          "y": 0
+        }
+      },
+      "TC40": {
+        "cold_spots": 202,
+        "hot_spots": 52,
+        "dwell_cold": 60,
+        "dwell_hot": 0,
+        "avg_dev": -6.57,
+        "max_temp": 351.7,
+        "min_temp": 67.4,
+        "reached_setpoint": true,
+        "status": "critical",
+        "position": {
+          "x": 62,
+          "z": 61,
+          "y": 0
+        }
+      },
+      "TC41": {
+        "cold_spots": 58,
+        "hot_spots": 67,
+        "dwell_cold": 0,
+        "dwell_hot": 15,
+        "avg_dev": 1.03,
+        "max_temp": 362.3,
+        "min_temp": 66.6,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 124,
+          "z": 59,
+          "y": 0
+        }
+      },
+      "TC42": {
+        "cold_spots": 105,
+        "hot_spots": 61,
+        "dwell_cold": 0,
+        "dwell_hot": 19,
+        "avg_dev": -0.25,
+        "max_temp": 363.1,
+        "min_temp": 67.7,
+        "reached_setpoint": true,
+        "status": "hot",
+        "position": {
+          "x": 434,
+          "z": 52,
+          "y": 0
+        }
+      },
+      "TC46": {
+        "cold_spots": 145,
+        "hot_spots": 35,
+        "dwell_cold": 0,
+        "dwell_hot": 0,
+        "avg_dev": -5.72,
+        "max_temp": 359.1,
+        "min_temp": 68.2,
+        "reached_setpoint": true,
+        "status": "cold_ramp",
+        "position": {
+          "x": 96,
+          "z": 34,
+          "y": 0
+        }
+      }
+    },
+    "parts": [
+      {
+        "name": "Part 3",
+        "center": {
+          "x": 291,
+          "z": 43
+        },
+        "bounds": {
+          "px": 7,
+          "nx": 7,
+          "pz": 15,
+          "nz": 15,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 4",
+        "center": {
+          "x": 175,
+          "z": 57
+        },
+        "bounds": {
+          "px": 32,
+          "nx": 29,
+          "pz": 39,
+          "nz": 5,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 1",
+        "center": {
+          "x": 337,
+          "z": 48
+        },
+        "bounds": {
+          "px": 16,
+          "nx": 16,
+          "pz": 25,
+          "nz": 25,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 1",
+        "center": {
+          "x": 435,
+          "z": 38
+        },
+        "bounds": {
+          "px": 27,
+          "nx": 27,
+          "pz": 15,
+          "nz": 15,
+          "height": 10
+        }
+      },
+      {
+        "name": "Part 2",
+        "center": {
+          "x": 84,
+          "z": 47
+        },
+        "bounds": {
+          "px": 62,
+          "nx": 62,
+          "pz": 25,
+          "nz": 25,
+          "height": 30
+        }
+      }
+    ]
   }
 ]
