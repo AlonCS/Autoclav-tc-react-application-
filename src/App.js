@@ -27,7 +27,8 @@ const STATUS_COLORS = {
 // ============================================
 function App() {
   const [cureData, setCureData] = useState([]);
-  const [selectedCure, setSelectedCure] = useState(0);
+  const [cureSummaries, setCureSummaries] = useState([]);
+  const [selectedCure, setSelectedCure] = useState(null);
   const [tcPositions, setTcPositions] = useState({});
   const [draggedTC, setDraggedTC] = useState(null);
   const [editModal, setEditModal] = useState(null);
@@ -52,7 +53,7 @@ function App() {
 
   const [saveStatus, setSaveStatus] = useState('');
   
-  const currentCure = cureData[selectedCure];
+  const currentCure = cureData.find(c => c.file === selectedCure);
   const tcList = Object.entries(currentCure?.tc_data || {});
 
   // API base URL
@@ -80,9 +81,7 @@ function App() {
       if (!response.ok) throw new Error('Save failed');
 
       // Update local state
-      const newCureData = [...cureData];
-      newCureData[selectedCure] = updatedCure;
-      setCureData(newCureData);
+      setCureData(prev => prev.map(c => c.file === updatedCure.file ? updatedCure : c));
 
       setSaveStatus('saved');
       console.log('Auto-saved:', updatedCure.file);
@@ -101,23 +100,42 @@ function App() {
     loadCureData();
   }, []);
 
-  // Load cure data from API
+  // Load summaries on mount, then fetch the first cure in full
   const loadCureData = async () => {
     try {
-      const response = await fetch(`${API_URL}/cures`);
+      const response = await fetch(`${API_URL}/cures-summary`);
       if (!response.ok) throw new Error('API request failed');
-      const data = await response.json();
-      setCureData(data);
-      if (data.length > 0) {
-        initializePositions(data[0]);
+      const summaries = await response.json();
+      setCureSummaries(summaries);
+      console.log(`Loaded ${summaries.length} cure summaries from API`);
+
+      if (summaries.length > 0) {
+        const cure = await fetchFullCure(summaries[0].file);
+        if (cure) {
+          setCureData([cure]);
+          setSelectedCure(cure.file);
+          initializePositions(cure);
+        }
       }
-      console.log(`Loaded ${data.length} cure records from API`);
     } catch (error) {
       console.error('Failed to load from API, using sample data:', error);
-      // Use sample data as fallback
       const sampleData = getSampleData();
       setCureData(sampleData);
+      setCureSummaries(sampleData.map(c => ({ file: c.file, date: c.date, tcs_total: c.tcs_total })));
+      setSelectedCure(sampleData[0].file);
       initializePositions(sampleData[0]);
+    }
+  };
+
+  // Fetch a single full cure record by filename
+  const fetchFullCure = async (file) => {
+    try {
+      const response = await fetch(`${API_URL}/cures/${encodeURIComponent(file)}`);
+      if (!response.ok) throw new Error('Fetch failed');
+      return await response.json();
+    } catch (error) {
+      console.error(`Failed to fetch cure ${file}:`, error);
+      return null;
     }
   };
 
@@ -134,10 +152,20 @@ function App() {
     setParts(cure.parts || []);
   };
 
-  // When selected cure changes
+  // When selected cure changes, fetch full data if not already loaded
   useEffect(() => {
-    if (currentCure) {
-      initializePositions(currentCure);
+    if (!selectedCure) return;
+
+    const existing = cureData.find(c => c.file === selectedCure);
+    if (existing) {
+      initializePositions(existing);
+    } else {
+      fetchFullCure(selectedCure).then(cure => {
+        if (cure) {
+          setCureData(prev => [...prev, cure]);
+          initializePositions(cure);
+        }
+      });
     }
   }, [selectedCure]);
 
@@ -341,9 +369,7 @@ function App() {
       if (!response.ok) throw new Error('Save failed');
 
       // Update local state
-      const newCureData = [...cureData];
-      newCureData[selectedCure] = updatedCure;
-      setCureData(newCureData);
+      setCureData(prev => prev.map(c => c.file === updatedCure.file ? updatedCure : c));
 
       alert('✅ Saved successfully!');
       console.log('Saved to API:', updatedCure.file);
@@ -425,13 +451,13 @@ function App() {
           <span className="subtitle">Autoclave Cure Analysis</span>
         </div>
         <div className="header-right">
-          <select 
+          <select
             className="select"
-            value={selectedCure}
-            onChange={(e) => setSelectedCure(Number(e.target.value))}
+            value={selectedCure || ''}
+            onChange={(e) => setSelectedCure(e.target.value)}
           >
-            {cureData.map((cure, i) => (
-              <option key={i} value={i}>{cure.file} — {cure.date}</option>
+            {cureSummaries.map((cure) => (
+              <option key={cure.file} value={cure.file}>{cure.file} — {cure.date}</option>
             ))}
           </select>
           

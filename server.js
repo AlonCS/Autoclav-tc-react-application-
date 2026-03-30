@@ -43,6 +43,24 @@ app.get('/api/cures', (req, res) => {
   }
 });
 
+// GET /api/cures-summary - Lightweight list for dropdown/selection
+app.get('/api/cures-summary', (req, res) => {
+  try {
+    const data = fs.readFileSync(DATA_FILE, 'utf8');
+    const cures = JSON.parse(data);
+    const summary = cures.map(c => ({
+      file: c.file,
+      date: c.date,
+      tcs_total: c.tcs_total,
+    }));
+    console.log(`GET /api/cures-summary - Returning ${summary.length} summaries`);
+    res.json(summary);
+  } catch (error) {
+    console.error('Error reading cure data:', error);
+    res.status(500).json({ error: 'Failed to read cure data' });
+  }
+});
+
 // GET /api/cures/:file - Get single cure by filename
 app.get('/api/cures/:file', (req, res) => {
   try {
@@ -194,6 +212,7 @@ app.listen(PORT, () => {
 ╠═══════════════════════════════════════════════════╣
 ║   Endpoints:                                      ║
 ║   GET    /api/cures         - All cures           ║
+║   GET    /api/cures-summary - Lightweight list    ║
 ║   GET    /api/cures/:file   - Single cure         ║
 ║   PUT    /api/cures/:file   - Update cure         ║
 ║   POST   /api/cures         - Add cure            ║
