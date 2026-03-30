@@ -20,6 +20,7 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
   const tcMeshesRef = useRef({});
   const partMeshesRef = useRef([]);
   const partExtrasRef = useRef([]);
+  const tcSphereGeomRef = useRef(new THREE.SphereGeometry(0.8, 12, 12));
 
   // 1. ENGINE SETUP
   useLayoutEffect(() => {
@@ -130,33 +131,53 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
     });
   }, [parts]);
 
-  // 3. DYNAMIC TCs UPDATE
+  // 3a. INCREMENTAL TC mesh updates when positions change
   useEffect(() => {
     const scene = sceneRef.current;
-    Object.values(tcMeshesRef.current).forEach(m => {
-        scene.remove(m);
-        // geometry is shared — only dispose the material
-        m.material.dispose();
+    const oldNames = new Set(Object.keys(tcMeshesRef.current));
+    const newNames = new Set(Object.keys(tcPositions));
+
+    // Remove meshes for TCs that no longer exist
+    oldNames.forEach(name => {
+      if (!newNames.has(name)) {
+        const mesh = tcMeshesRef.current[name];
+        scene.remove(mesh);
+        mesh.material.dispose();
+        delete tcMeshesRef.current[name];
+      }
     });
-    tcMeshesRef.current = {};
 
-    const sharedSphereGeom = new THREE.SphereGeometry(0.8, 12, 12);
-
+    // Add or update meshes
     Object.entries(tcPositions).forEach(([name, pos]) => {
-      const color = STATUS_COLORS[tcData?.[name]?.status] || 0x10B981;
       const x = pos.x * SCALE_3D;
-      const y = (pos.y || 0) * SCALE_3D + 0.8; // Elevation
+      const y = (pos.y || 0) * SCALE_3D + 0.8;
       const z = (pos.z - AUTOCLAVE.width / 2) * SCALE_3D;
 
-      const sphere = new THREE.Mesh(
-        sharedSphereGeom,
-        new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.4 })
-      );
-      sphere.position.set(x, y, z);
-      scene.add(sphere);
-      tcMeshesRef.current[name] = sphere;
+      if (tcMeshesRef.current[name]) {
+        // TC exists — just update position
+        tcMeshesRef.current[name].position.set(x, y, z);
+      } else {
+        // New TC — create mesh
+        const color = STATUS_COLORS[tcData?.[name]?.status] || 0x10B981;
+        const sphere = new THREE.Mesh(
+          tcSphereGeomRef.current,
+          new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.4 })
+        );
+        sphere.position.set(x, y, z);
+        scene.add(sphere);
+        tcMeshesRef.current[name] = sphere;
+      }
     });
-  }, [tcPositions, tcData]);
+  }, [tcPositions]);
+
+  // 3b. UPDATE TC colors in-place when status data changes
+  useEffect(() => {
+    Object.entries(tcMeshesRef.current).forEach(([name, mesh]) => {
+      const color = STATUS_COLORS[tcData?.[name]?.status] || 0x10B981;
+      mesh.material.color.setHex(color);
+      mesh.material.emissive.setHex(color);
+    });
+  }, [tcData]);
 
   return (
     <div 
