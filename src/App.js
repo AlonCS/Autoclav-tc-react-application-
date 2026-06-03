@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './App.css';
 import AutoclaveView3D from './AutoclaveView3D';
+import { useLiveData } from './useLiveData';
 
 // ============================================
 // AUTOCLAVE DIMENSIONS (inches)
@@ -26,6 +27,7 @@ const STATUS_COLORS = {
 // MAIN APP
 // ============================================
 function App() {
+  const { liveData, connected: mqttConnected } = useLiveData();
   const [cureData, setCureData] = useState([]);
   const [cureSummaries, setCureSummaries] = useState([]);
   const [selectedCure, setSelectedCure] = useState(null);
@@ -48,6 +50,14 @@ function App() {
   });
   const [templateModal, setTemplateModal] = useState(null); // 'save' | 'load' | null
   const [templateName, setTemplateName] = useState('');
+
+  // Part library state
+  const [savedParts, setSavedParts] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('tc_part_library') || '[]');
+    } catch { return []; }
+  });
+  const [loadPartModal, setLoadPartModal] = useState(false);
 
   const gridRef = useRef(null);
 
@@ -432,6 +442,63 @@ function App() {
     persistTemplates(newTemplates);
   };
 
+  // Part library functions
+  const persistSavedParts = (newSavedParts) => {
+    setSavedParts(newSavedParts);
+    localStorage.setItem('tc_part_library', JSON.stringify(newSavedParts));
+  };
+
+  const savePartToLibrary = (part) => {
+    const entry = {
+      name: part.name,
+      date: new Date().toISOString(),
+      bounds: { ...part.bounds },
+    };
+    const existing = savedParts.findIndex(p => p.name === entry.name);
+    const updated = [...savedParts];
+    if (existing >= 0) {
+      updated[existing] = entry;
+    } else {
+      updated.push(entry);
+    }
+    persistSavedParts(updated);
+    setSaveStatus('saved');
+    setTimeout(() => setSaveStatus(''), 2000);
+  };
+
+  const loadPartFromLibrary = (savedPart) => {
+    const centerX = Math.round(AUTOCLAVE.length / 2);
+    const centerZ = Math.round(AUTOCLAVE.width / 2);
+    const newPart = {
+      name: savedPart.name,
+      center: { x: centerX, z: centerZ },
+      bounds: { ...savedPart.bounds },
+    };
+    const newParts = [...parts, newPart];
+    setParts(newParts);
+    setNextPartNum(prev => prev + 1);
+    autoSave(tcPositions, newParts);
+    setLoadPartModal(false);
+
+    // Open edit modal so user can position it
+    setEditPartModal({
+      index: newParts.length - 1,
+      name: newPart.name,
+      x: newPart.center.x,
+      z: newPart.center.z,
+      px: newPart.bounds.px,
+      nx: newPart.bounds.nx,
+      pz: newPart.bounds.pz,
+      nz: newPart.bounds.nz,
+      height: newPart.bounds.height,
+    });
+  };
+
+  const deletePartFromLibrary = (index) => {
+    const updated = savedParts.filter((_, i) => i !== index);
+    persistSavedParts(updated);
+  };
+
   // Get TC color
   const getTCColor = (tc) => {
     const data = currentCure?.tc_data[tc];
@@ -449,6 +516,31 @@ function App() {
         <div className="header-left">
           <h1 className="title">TC Placement</h1>
           <span className="subtitle">Autoclave Cure Analysis</span>
+          <span
+            className="mqtt-status"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              marginLeft: '16px',
+              padding: '2px 10px',
+              borderRadius: '12px',
+              fontSize: '12px',
+              fontWeight: 600,
+              backgroundColor: mqttConnected ? '#065F46' : '#7F1D1D',
+              color: mqttConnected ? '#6EE7B7' : '#FCA5A5',
+            }}
+          >
+            <span style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              backgroundColor: mqttConnected ? '#10B981' : '#EF4444',
+            }} />
+            {mqttConnected
+              ? `LIVE${liveData['1']?.status ? ' - ' + liveData['1'].status : ''}`
+              : 'OFFLINE'}
+          </span>
         </div>
         <div className="header-right">
           <select
@@ -785,6 +877,15 @@ function App() {
             <span className="new-part-icon">+</span>
             <span className="new-part-text">New Part</span>
           </div>
+
+          {/* Load Part from library */}
+          <div
+            className="new-part-card"
+            onClick={() => setLoadPartModal(true)}
+          >
+            <span className="new-part-icon" style={{ fontSize: '14px' }}>&#8635;</span>
+            <span className="new-part-text">Load Part</span>
+          </div>
           
           <div className="parts-list">
             {parts.map((part, i) => (
@@ -1056,8 +1157,62 @@ function App() {
               }}>
                 Delete
               </button>
+              <button className="btn btn-secondary" onClick={() => {
+                savePartToLibrary({
+                  name: editPartModal.name,
+                  bounds: {
+                    px: editPartModal.px,
+                    nx: editPartModal.nx,
+                    pz: editPartModal.pz,
+                    nz: editPartModal.nz,
+                    height: editPartModal.height,
+                  },
+                });
+              }}>
+                Save to Library
+              </button>
               <button className="btn btn-primary" onClick={confirmEditPart}>
                 Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Load Part from Library Modal */}
+      {loadPartModal && (
+        <div className="modal-overlay" onClick={() => setLoadPartModal(false)}>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+            <h3 className="modal-title">Load Part from Library</h3>
+            {savedParts.length === 0 ? (
+              <p className="template-hint">No saved parts yet. Edit a part and click "Save to Library" first.</p>
+            ) : (
+              <div className="template-list">
+                {savedParts.map((sp, i) => (
+                  <div key={i} className="template-card">
+                    <div className="template-card-header">
+                      <span className="template-card-name">{sp.name}</span>
+                      <button className="btn-remove" onClick={() => deletePartFromLibrary(i)}>×</button>
+                    </div>
+                    <div className="template-card-info">
+                      Size: {sp.bounds.px + sp.bounds.nx}" × {sp.bounds.pz + sp.bounds.nz}" × {sp.bounds.height}" tall
+                    </div>
+                    <div className="template-card-info">
+                      Saved {new Date(sp.date).toLocaleDateString()}
+                    </div>
+                    <button
+                      className="btn btn-primary template-load-btn"
+                      onClick={() => loadPartFromLibrary(sp)}
+                    >
+                      Add to Layout
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="modal-buttons">
+              <button className="btn btn-secondary" onClick={() => setLoadPartModal(false)}>
+                Close
               </button>
             </div>
           </div>

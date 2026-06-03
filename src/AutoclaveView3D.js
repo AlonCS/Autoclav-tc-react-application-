@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -9,6 +9,7 @@ const STATUS_COLORS = {
 };
 
 function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick }) {
+  const [tcInfo, setTcInfo] = useState(null); // { name, data, screenX, screenY }
   const containerRef = useRef(null);
   const sceneRef = useRef(new THREE.Scene());
   const rendererRef = useRef(null);
@@ -21,6 +22,9 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
   const partMeshesRef = useRef([]);
   const partExtrasRef = useRef([]);
   const tcSphereGeomRef = useRef(new THREE.SphereGeometry(0.8, 12, 12));
+  const raycasterRef = useRef(new THREE.Raycaster());
+  const callbacksRef = useRef({ onTCClick, onPartClick, tcData });
+  callbacksRef.current = { onTCClick, onPartClick, tcData };
 
   // 1. ENGINE SETUP
   useLayoutEffect(() => {
@@ -60,6 +64,45 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
     // BUILD STATIC SCENE
     initStaticScene(sceneRef.current);
 
+    // Click handler — raycast to detect TC/part clicks
+    const handleClick = (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+
+      raycasterRef.current.setFromCamera(mouse, camera);
+
+      // Check TCs
+      const tcMeshes = Object.values(tcMeshesRef.current);
+      const tcHits = raycasterRef.current.intersectObjects(tcMeshes);
+      if (tcHits.length > 0) {
+        const tcName = tcHits[0].object.userData.tcName;
+        if (tcName) {
+          setTcInfo({
+            name: tcName,
+            data: callbacksRef.current.tcData?.[tcName] || {},
+            screenX: e.clientX - rect.left,
+            screenY: e.clientY - rect.top,
+          });
+        }
+        return;
+      }
+
+      // Check parts
+      const partHits = raycasterRef.current.intersectObjects(partMeshesRef.current);
+      if (partHits.length > 0) {
+        const partIndex = partHits[0].object.userData.partIndex;
+        if (partIndex !== undefined && callbacksRef.current.onPartClick) callbacksRef.current.onPartClick(partIndex);
+        return;
+      }
+
+      // Clicked empty space — dismiss popup
+      setTcInfo(null);
+    };
+    renderer.domElement.addEventListener('click', handleClick);
+
     const animate = () => {
       if (controlsRef.current) controlsRef.current.update();
       if (rendererRef.current) rendererRef.current.render(sceneRef.current, cameraRef.current);
@@ -69,6 +112,7 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
 
     return () => {
       cancelAnimationFrame(requestRef.current);
+      renderer.domElement.removeEventListener('click', handleClick);
       if (rendererRef.current) rendererRef.current.dispose();
     };
   }, []);
@@ -164,6 +208,7 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
           new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.4 })
         );
         sphere.position.set(x, y, z);
+        sphere.userData.tcName = name;
         scene.add(sphere);
         tcMeshesRef.current[name] = sphere;
       }
@@ -179,14 +224,57 @@ function AutoclaveView3D({ tcPositions, parts, tcData, onTCClick, onPartClick })
     });
   }, [tcData]);
 
+  const STATUS_LABELS = {
+    critical: 'Critical', hot: 'Hot', cold_ramp: 'Cold Ramp',
+    hot_ramp: 'Hot Ramp', clean: 'Clean',
+  };
+
   return (
-    <div 
-      ref={containerRef} 
-      style={{ 
-        width: '100%', height: '100%', minHeight: '500px', 
-        background: '#0F172A', position: 'relative' 
-      }} 
-    />
+    <div style={{ width: '100%', height: '100%', minHeight: '500px', position: 'relative' }}>
+      <div
+        ref={containerRef}
+        style={{ width: '100%', height: '100%', background: '#0F172A' }}
+      />
+
+      {tcInfo && (
+        <div style={{
+          position: 'absolute',
+          left: Math.min(tcInfo.screenX + 12, containerRef.current?.clientWidth - 220 || tcInfo.screenX),
+          top: Math.min(tcInfo.screenY - 10, containerRef.current?.clientHeight - 200 || tcInfo.screenY),
+          background: 'rgba(15, 23, 42, 0.95)',
+          border: '1px solid #334155',
+          borderRadius: '8px',
+          padding: '12px 16px',
+          color: '#E2E8F0',
+          fontSize: '13px',
+          minWidth: '180px',
+          pointerEvents: 'none',
+          zIndex: 10,
+        }}>
+          <div style={{ fontWeight: 'bold', fontSize: '15px', marginBottom: '8px', color: '#F8FAFC' }}>
+            {tcInfo.name}
+            <span style={{
+              marginLeft: '8px',
+              fontSize: '11px',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              background: `#${(STATUS_COLORS[tcInfo.data.status] || 0x10B981).toString(16).padStart(6, '0')}`,
+              color: '#FFF',
+            }}>
+              {STATUS_LABELS[tcInfo.data.status] || 'Unknown'}
+            </span>
+          </div>
+          <table style={{ width: '100%', borderSpacing: '0 4px' }}>
+            <tbody>
+              <tr><td style={{ color: '#94A3B8' }}>Avg Dev</td><td style={{ textAlign: 'right' }}>{tcInfo.data.avg_dev?.toFixed(2) ?? '—'}°F</td></tr>
+              <tr><td style={{ color: '#94A3B8' }}>Cold Spots</td><td style={{ textAlign: 'right' }}>{tcInfo.data.cold_spots ?? '—'}</td></tr>
+              <tr><td style={{ color: '#94A3B8' }}>Hot Spots</td><td style={{ textAlign: 'right' }}>{tcInfo.data.hot_spots ?? '—'}</td></tr>
+              <tr><td style={{ color: '#94A3B8' }}>Reached SP</td><td style={{ textAlign: 'right' }}>{tcInfo.data.reached_setpoint ? 'Yes' : 'No'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 

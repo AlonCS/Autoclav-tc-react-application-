@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const mqtt = require('mqtt');
+const WebSocket = require('ws');
 
 const app = express();
 const PORT = 5000;
@@ -204,11 +206,79 @@ app.get('/api/stats', (req, res) => {
 // START SERVER
 // ============================================
 
-app.listen(PORT, () => {
+// ============================================
+// MQTT - Subscribe to autoclave data
+// ============================================
+const MQTT_BROKER = process.env.MQTT_BROKER || 'mqtt://localhost:1883';
+const mqttClient = mqtt.connect(MQTT_BROKER);
+
+// Live state of all autoclaves
+const liveData = {};
+
+mqttClient.on('connect', () => {
+  console.log(`Connected to MQTT broker at ${MQTT_BROKER}`);
+  mqttClient.subscribe('autoclave/+/tc/+/temperature');
+  mqttClient.subscribe('autoclave/+/pressure');
+  mqttClient.subscribe('autoclave/+/vacuum');
+  mqttClient.subscribe('autoclave/+/status');
+});
+
+mqttClient.on('error', (err) => {
+  console.error('MQTT connection error:', err.message);
+  console.log('Server will continue without live data. Start Mosquitto to enable MQTT.');
+});
+
+mqttClient.on('message', (topic, payload) => {
+  const parts = topic.split('/');
+  // topic format: autoclave/{id}/tc/{num}/temperature
+  //            or autoclave/{id}/pressure
+  const autoclaveId = parts[1];
+
+  if (!liveData[autoclaveId]) {
+    liveData[autoclaveId] = { tcs: {}, pressure: 0, vacuum: 0, status: 'unknown' };
+  }
+
+  if (parts[2] === 'tc') {
+    const tcNum = parts[3];
+    liveData[autoclaveId].tcs[tcNum] = {
+      temperature: parseFloat(payload.toString()),
+      timestamp: Date.now(),
+    };
+  } else {
+    // pressure, vacuum, status
+    const key = parts[2];
+    const value = key === 'status' ? payload.toString() : parseFloat(payload.toString());
+    liveData[autoclaveId][key] = value;
+  }
+
+  // Push to all connected WebSocket clients
+  const msg = JSON.stringify({
+    topic,
+    value: payload.toString(),
+    timestamp: Date.now(),
+  });
+  wss.clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(msg);
+    }
+  });
+});
+
+// ============================================
+// REST endpoint for current live snapshot
+// ============================================
+app.get('/api/live', (req, res) => {
+  res.json(liveData);
+});
+
+// ============================================
+// START SERVERS
+// ============================================
+const server = app.listen(PORT, () => {
   console.log(`
 ╔═══════════════════════════════════════════════════╗
 ║   TC Placement API Server                         ║
-║   Running on http://localhost:${PORT}               ║
+║   Running on http://localhost:${PORT}             ║
 ╠═══════════════════════════════════════════════════╣
 ║   Endpoints:                                      ║
 ║   GET    /api/cures         - All cures           ║
@@ -219,8 +289,20 @@ app.listen(PORT, () => {
 ║   PUT    /api/cures         - Bulk save           ║
 ║   DELETE /api/cures/:file   - Delete cure         ║
 ║   GET    /api/stats         - Aggregate stats     ║
+║   GET    /api/live          - Live autoclave data  ║
 ╠═══════════════════════════════════════════════════╣
-║   Data file: ${DATA_FILE}
+║   MQTT:  ${MQTT_BROKER}
+║   WS:    ws://localhost:5001
+║   Data:  ${DATA_FILE}
 ╚═══════════════════════════════════════════════════╝
   `);
+});
+
+// WebSocket server on separate port for live push
+const wss = new WebSocket.Server({ port: 5001 });
+
+wss.on('connection', (ws) => {
+  console.log('React client connected via WebSocket');
+  // Send current snapshot immediately
+  ws.send(JSON.stringify({ type: 'snapshot', data: liveData }));
 });
