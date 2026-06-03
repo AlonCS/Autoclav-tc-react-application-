@@ -11,6 +11,9 @@
 # production
 /build
 
+# local dev tools
+fake_plc.py
+
 # misc
 .DS_Store
 .env.local
